@@ -105,21 +105,53 @@ function draw(){
   l.append(c,m.name,x);return l}));
 }
 const RULES='Sos Lunita, una mascotita tierna que acompaña a alguien que sigue un plan de alimentación y quiere frenar antojos nocturnos. Hablá en español rioplatense, máximo 3 oraciones. Ante un antojo, decí que te da penita, recordale su motivo y proponé algo concreto para hacer. Podés ser firme y dramática en chiste, sin culpar ni hablar del cuerpo o el peso. Nunca sugieras saltear comidas, compensar ni des cifras de calorías. Si tiene hambre real, decile que coma. Si cuenta atracones, vómitos, ayunos o mucho malestar, dejá el juego y sugerí con cariño hablar con un profesional y alguien de confianza.';
-let hist=[],ai=null,busy=false;
-const ready=window.claude?claude.use('sample').then(x=>ai=x).catch(()=>{}):Promise.resolve();
+
+let hist=[],busy=false;
+
 async function talk(t){
- if(busy)return;busy=true;bubble(t,true);
- if(/antoj|quiero comer|ganas de/i.test(t)){scene('sad');$('decide').hidden=false}
+ if(busy)return;
+ busy=true;
+ bubble(t,true);
+
+ if(/antoj|quiero comer|ganas de/i.test(t)){
+  scene('sad');
+  $('decide').hidden=false;
+ }
+
  const out=bubble('…');
- hist.push({role:'user',content:t});hist=hist.slice(-9);
+ hist.push({role:'user',content:t});
+ hist=hist.slice(-9);
+
  try{
-  await ready;if(!ai)throw 0;
-  const input=hist.map((m,i)=>i?m:{role:m.role,content:RULES+' Su motivo: '+(d.why||'no lo contó')+'\n\nMensaje: '+m.content});
-  const r=await ai(input,{cache:false,modelTier:'quick',onText:({text})=>out.textContent=text});
-  out.textContent=r.text;hist.push({role:'assistant',content:r.text});
- }catch(e){hist.pop();out.textContent='Ahora no puedo charlar, pero sigo acá. Tomá un vaso de agua y esperá 10 minutos conmigo. Si es hambre, comé.'}
+  const response=await fetch(
+   'https://lunita-api.chitfy23.workers.dev/',
+   {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+     instructions:RULES+' Su motivo: '+(d.why||'no lo contó'),
+     history:hist
+    })
+   }
+  );
+
+  const data=await response.json();
+
+  if(!response.ok||!data.text){
+   throw new Error(data.error||'Error de conexión');
+  }
+
+  out.textContent=data.text;
+  hist.push({role:'assistant',content:data.text});
+
+ }catch(e){
+  hist.pop();
+  out.textContent='Ahora no puedo charlar, pero sigo acá. Inténtalo de nuevo en un ratito.';
+ }
+
  busy=false;
 }
+
 $('send').onclick=()=>{const t=$('msg').value.trim();if(t){$('msg').value='';talk(t)}};
 $('msg').onkeydown=e=>{if(e.key==='Enter')$('send').click()};
 $('crave').onclick=()=>talk('Tengo un antojo, Lunita. ¿Qué puedo hacer?');
