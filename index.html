@@ -146,7 +146,7 @@ async function talk(t){
 
  }catch(e){
   hist.pop();
-  out.textContent='Ahora no puedo charlar, pero sigo acá. Inténtalo de nuevo en un ratito.';
+  out.textContent='Error: '+e.message;
  }
 
  busy=false;
