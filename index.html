@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="es">
 <head>
@@ -70,6 +71,7 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px var(--pet)}
 <div class="row" id="decide" hidden><button class="b main" id="won">💧 Le digo que no</button><button class="b" id="ate">🍪 Lo comí</button><button class="b" id="hungry">🍽️ Es hambre</button></div>
 <div class="row"><input type="text" id="msg" placeholder="Contale a Lunita…" aria-label="Mensaje"><button class="b main" id="send">Enviar</button></div>
 <button class="b" id="crave">Tengo un antojo</button>
+<button class="b" id="mute">🔊 Sonidos activados</button>
 </div></div>
 <div class="page"><div><h2>Mi día</h2>
 <p><b id="streak">0</b> antojos frenados seguidos 🔥</p>
@@ -90,10 +92,57 @@ const P=$('pages');
 const mark=()=>{const i=Math.round(P.scrollLeft/P.clientWidth);[...document.querySelector('nav').children].forEach((b,n)=>b.classList.toggle('on',n===i))};
 P.onscroll=mark;
 let drops=[];
+
+// SONIDOS DE LUNITA
+let audioCtx=null;
+let muted=false;
+
+function sound(type){
+ if(muted)return;
+
+ try{
+  audioCtx ||= new(window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+
+  const sounds={
+   happy:[[660,0],[880,.12],[1046,.24]],
+   excited:[[660,0],[880,.09],[1046,.18],[1320,.27]],
+   shy:[[520,0],[440,.16]],
+   surprise:[[440,0],[990,.08]],
+   sad:[[440,0],[330,.18]],
+   pet:[[520,0],[620,.13],[520,.26],[620,.39]],
+   sleep:[[440,0],[330,.22],[260,.44]],
+   message:[[880,0]],
+   click:[[700,0]]
+  };
+
+  (sounds[type]||sounds.message).forEach(([frequency,delay])=>{
+   const osc=audioCtx.createOscillator();
+   const gain=audioCtx.createGain();
+   const start=audioCtx.currentTime+delay;
+
+   osc.type='sine';
+   osc.frequency.setValueAtTime(frequency,start);
+   gain.gain.setValueAtTime(0,start);
+   gain.gain.linearRampToValueAtTime(.10,start+.025);
+   gain.gain.exponentialRampToValueAtTime(.001,start+.23);
+
+   osc.connect(gain);
+   gain.connect(audioCtx.destination);
+   osc.start(start);
+   osc.stop(start+.24);
+  });
+ }catch(e){console.log('Audio no disponible:',e)}
+}
+
 function scene(k){
  const sky=$('sky');drops.forEach(e=>e.remove());drops=[];
  sky.className=k;$('pet').className=k==='joy'?'happy':k?'sad':'';
  $('weather').textContent={sad:'🌥️',storm:'⛈️ ⚡',joy:'🌟 🎉 🌟'}[k]||'🌙 ✨';
+
+ const emotionSounds={sad:'sad',storm:'surprise',joy:'excited'};
+ if(emotionSounds[k])sound(emotionSounds[k]);
+
  if(k==='sad'||k==='storm')for(let i=0;i<(k==='sad'?3:12);i++){const e=document.createElement('span');e.className='fx drop';e.textContent='💧';e.style.left=(k==='sad'?38+i*9:4+i*8)+'%';e.style.animationDelay=i*.23+'s';sky.append(e);drops.push(e)}
 }
 function bubble(t,me){const p=document.createElement('p');p.textContent=t;if(me)p.className='me';$('chat').append(p);while($('chat').children.length>6)$('chat').firstChild.remove();p.scrollIntoView({block:'nearest'});return p}
@@ -174,6 +223,7 @@ async function talk(t){
 
   out.textContent=data.text;
   hist.push({role:'assistant',content:data.text});
+  sound('message');
 
  }catch(e){
   hist.pop();
@@ -183,14 +233,19 @@ async function talk(t){
  busy=false;
 }
 
-$('send').onclick=()=>{const t=$('msg').value.trim();if(t){$('msg').value='';talk(t)}};
+$('send').onclick=()=>{const t=$('msg').value.trim();if(t){sound('click');$('msg').value='';talk(t)}};
 $('msg').onkeydown=e=>{if(e.key==='Enter')$('send').click()};
-$('crave').onclick=()=>talk('Tengo un antojo, Lunita. ¿Qué puedo hacer?');
+$('crave').onclick=()=>{sound('surprise');talk('Tengo un antojo, Lunita. ¿Qué puedo hacer?')};
 function end(icon,k,msg){d.icons=(d.icons+icon).slice(-28);save();draw();scene(k);$('decide').hidden=true;bubble(msg);$('sky').scrollIntoView({block:'nearest'})}
 $('won').onclick=()=>{d.streak++;end('💧','joy','¡SIIII! Le dijiste que no. Tomá tu agüita.')};
 $('ate').onclick=()=>{d.streak=0;end('🌧️','storm','Uy, se me largó la tormenta… Mañana sale el sol si volvemos al plan juntas.')};
 $('hungry').onclick=()=>end('🍽️','','El hambre se atiende. Comé algo que llene y yo me quedo tranqui.');
-$('pet').onclick=()=>scene('joy');
+$('pet').onclick=()=>{sound('pet');scene('joy')};
+$('mute').onclick=()=>{
+ muted=!muted;
+ $('mute').textContent=muted?'🔇 Sonidos desactivados':'🔊 Sonidos activados';
+ if(!muted)sound('happy');
+};
 $('addm').onclick=()=>{const v=$('meal').value.trim();if(v){d.meals.push({name:v,done:0});$('meal').value='';save();draw()}};
 $('why').value=d.why;$('why').oninput=e=>{d.why=e.target.value;save()};
 bubble('¡Holis! Contame lo que quieras, o qué se te antoja.');
