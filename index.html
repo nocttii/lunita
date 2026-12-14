@@ -1,255 +1,137 @@
-
-<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lunita, tu compañera de noche</title>
-<meta name="claude:search" content="Jueguito de mascota virtual para acompañar los antojos nocturnos. Tiene un temporizador de 10 minutos, una rutina de noche y estrellitas que hacen crecer a la mascota. Diseño tierno y sin castigos.">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap" rel="stylesheet">
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><title>Lunita</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eeeafc;--card:#fff;--ink:#2d2350;--soft:#6c6391;--pet:#a996f5;--sun:#ffd666;--line:#ded7f5;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1c1636;--card:#2a2250;--ink:#f3efff;--soft:#b9afe0;--line:#40356e;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#1c1636;--card:#2a2250;--ink:#f3efff;--soft:#b9afe0;--line:#40356e;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 'Baloo 2',system-ui,sans-serif}
-main{max-width:420px;margin:auto;padding:20px 16px;display:grid;gap:14px;text-align:center}
-h1,h2{margin:0;line-height:1.2}h2{font-size:1.15rem;margin-bottom:8px}
-p{margin:0;color:var(--soft)}
-section{background:var(--card);border-radius:22px;padding:16px}
-#stage{height:170px;display:flex;align-items:flex-end;justify-content:center}
-#pet{width:130px;height:115px;background:var(--pet);border-radius:50% 50% 44% 44%;position:relative;border:0;cursor:pointer;transform-origin:bottom;transform:scale(var(--s,1));animation:resp 3s ease-in-out infinite}
-@keyframes resp{50%{height:121px}}
-.eye{position:absolute;top:45px;width:13px;height:16px;background:#2d2350;border-radius:50%}
-.l{left:36px}.r{right:36px}
-.mouth{position:absolute;top:68px;left:53px;width:24px;height:12px;border-bottom:4px solid #2d2350;border-radius:0 0 24px 24px}
-.happy .eye{height:7px;border-radius:9px 9px 0 0}
-#bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0 4px}
-#fill{height:100%;background:var(--sun);width:0}
-button.b{font:700 1rem 'Baloo 2',system-ui,sans-serif;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:16px;padding:12px;width:100%;cursor:pointer;margin-top:8px}
-button.main{background:var(--sun);border-color:var(--sun);color:#2d2350}
-button:focus-visible,input:focus-visible{outline:3px solid var(--pet);outline-offset:2px}
-#time{font-size:3rem;font-weight:700}
-label{display:flex;gap:10px;padding:8px 0;text-align:left}
-input[type=checkbox]{width:22px;height:22px;accent-color:#8b73e8}
-input[type=text]{width:100%;font:inherit;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
-[hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){#pet{animation:none}}
-html,body{height:100%}
-body{display:flex;flex-direction:column}
+:root{--ink:#4a3560;--pink:#ff8fb8;--line:#f3dcea;--fur:#b9a2f5;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:linear-gradient(#fff5f9,#f1edff);color:var(--ink);font:16px/1.4 Fredoka,system-ui,sans-serif;padding-top:env(safe-area-inset-top)}
+header{display:flex;justify-content:space-between;padding:10px 18px;font-weight:600}
+header span{background:#fff;border-radius:99px;padding:4px 12px;box-shadow:0 3px 10px #c9a8d833}
 #pages{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
-.page{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:16px}
-.page>div{max-width:420px;margin:auto;display:grid;gap:14px;text-align:center}
-nav{display:flex;background:var(--card);border-top:1px solid var(--line)}
-nav button{flex:1;border:0;background:none;color:var(--soft);font:700 .8rem 'Baloo 2',system-ui,sans-serif;padding:10px 0}
-nav button.on{color:var(--ink);box-shadow:inset 0 3px var(--pet)}
-.sad{filter:saturate(.35)}.sad .mouth{top:76px;border-bottom:0;border-top:4px solid #2d2350;border-radius:24px 24px 0 0}
-.sad .eye{height:9px}
-#sky{position:relative;border-radius:26px;background:linear-gradient(#3b2f73,#6d5bb5);height:230px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:18px;overflow:hidden;color:#fff;transition:filter .6s}
-#sky .fx{position:absolute;font-size:2rem;pointer-events:none}
-#weather{top:10px;left:0;right:0;text-align:center;font-size:2.4rem!important}
-#sky.sad{filter:brightness(.75) saturate(.6)}#sky.storm{filter:brightness(.5) saturate(.4)}
-.storm #pet{width:96px;animation:shake .25s 8}
-.joy #pet{animation:jump .5s 4}
-@keyframes shake{50%{translate:8px 0}}@keyframes jump{50%{translate:0 -38px}}
-.drop{top:40px;animation:fall 1s linear infinite}
-@keyframes fall{to{top:230px}}
-#chat{display:flex;flex-direction:column;gap:8px;text-align:left}
-#chat p{padding:9px 13px;border-radius:16px;background:var(--card);color:var(--ink);white-space:pre-wrap;max-width:85%}
-#chat p.me{align-self:flex-end;background:var(--sun);color:#2d2350}
-.row{display:flex;gap:8px}.row .b{margin:0}
-#send{width:auto}
-#log{font-size:1.8rem;letter-spacing:4px}
-@media (prefers-reduced-motion:reduce){#sky *{animation:none!important}}
-</style>
-</head>
-<body>
+.page{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:4px 16px 20px}
+.page>div{max-width:420px;margin:auto;display:grid;gap:12px;text-align:center}
+h2{margin:4px 0;font-size:1.4rem}p{margin:0}
+.card{background:#fff;border-radius:26px;padding:16px;box-shadow:0 8px 24px #c9a8d833}
+button{font:600 1rem Fredoka,system-ui,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:18px;padding:10px 12px;cursor:pointer}
+button:active{transform:scale(.94)}button.main,button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+input{font:inherit;width:100%;padding:11px 14px;border:2px solid var(--line);border-radius:18px;color:var(--ink)}
+.row{display:flex;gap:8px}.row>*{flex:1}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#room{position:relative;height:270px;border-radius:32px;overflow:hidden;background:var(--bg,linear-gradient(#cdeaff 68%,#ffe3c2 68%));transition:filter .5s}
+#cat{position:absolute;left:50%;bottom:16px;width:200px;translate:-50% 0;animation:breath 3s ease-in-out infinite;transform-origin:bottom}
+@keyframes breath{50%{scale:1.02 .98}}
+.sad,.storm{filter:saturate(.45) brightness(.88)}.joy #cat{animation:jump .5s 4}.storm #cat{animation:shake .25s 8}
+@keyframes jump{50%{translate:-50% -40px}}@keyframes shake{50%{translate:-46% 0}}
+.f-sad,.f-happy,.sad .f-ok,.storm .f-ok,.joy .f-ok{display:none}.sad .f-sad,.storm .f-sad,.joy .f-happy{display:inline}
+#hat{position:absolute;top:0;left:50%;translate:-50% 0;font-size:3rem}
+#cat{overflow:visible}#wear{position:absolute;left:50%;bottom:170px;translate:-50% 0;font-size:3rem;z-index:2}
+#fx{position:absolute;top:10px;width:100%;font-size:2rem}
+.bar{height:12px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pink)}
+#chat{display:flex;flex-direction:column;gap:8px;text-align:left;min-height:200px}
+#chat p{background:#fff;border-radius:18px;padding:10px 14px;max-width:85%;white-space:pre-wrap}
+#chat p.me{align-self:flex-end;background:var(--pink);color:#fff}
+#game{position:relative;height:280px;overflow:hidden}
+#fish{position:absolute;font-size:2.4rem;border:0;background:none;padding:6px}
+nav{display:flex;background:#fff;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;box-shadow:0 -4px 20px #c9a8d833}
+nav button{flex:1;border:0;padding:6px 0;font-size:.75rem}
+[hidden]{display:none!important}
+</style></head><body>
+<header><span>🐟 <b id="coins">0</b></span><span>🔥 <b id="streak">0</b></span><button id="mute" aria-label="Sonido">🔊</button></header>
 <div id="pages">
-<div class="page"><div>
-<div id="sky"><span class="fx" id="weather">🌙 ✨</span><button id="pet" aria-label="Lunita"><span class="eye l"></span><span class="eye r"></span><span class="mouth"></span></button></div>
-<div id="chat" aria-live="polite"></div>
-<div class="row" id="decide" hidden><button class="b main" id="won">💧 Le digo que no</button><button class="b" id="ate">🍪 Lo comí</button><button class="b" id="hungry">🍽️ Es hambre</button></div>
-<div class="row"><input type="text" id="msg" placeholder="Contale a Lunita…" aria-label="Mensaje"><button class="b main" id="send">Enviar</button></div>
-<button class="b" id="crave">Tengo un antojo</button>
-<button class="b" id="mute">🔊 Sonidos activados</button>
-</div></div>
-<div class="page"><div><h2>Mi día</h2>
-<p><b id="streak">0</b> antojos frenados seguidos 🔥</p>
-<section><h2>Mi plan</h2><div id="meals"></div><input type="text" id="meal" placeholder="Ej: cena, pollo con ensalada"><button class="b" id="addm">Agregar comida</button></section>
-<section><h2>Mis antojos</h2><div id="log"></div><p>💧 frenado, 🌧️ comido, 🍽️ hambre</p></section>
-<section><h2>Mi motivo</h2><input type="text" id="why" placeholder="Hago esto porque…"></section></div></div>
-</div>
-<nav></nav>
+<section class="page"><div><h2>Lunita</h2>
+<div id="room"><div id="fx"></div><div id="wear"></div>
+<svg id="cat" viewBox="0 0 200 190" role="img" aria-label="Lunita, una gatita">
+<path d="M150 165q48 0 34-55" fill="none" stroke="var(--fur)" stroke-width="18" stroke-linecap="round"/>
+<ellipse cx="100" cy="150" rx="55" ry="38" fill="var(--fur)"/>
+<path d="M38 72L42 8l48 30M162 72L158 8l-48 30" fill="var(--fur)" stroke="var(--fur)" stroke-width="8" stroke-linejoin="round"/>
+<path d="M50 45l2-23 18 14M150 45l-2-23-18 14" fill="#ffc2d8"/>
+<ellipse cx="100" cy="86" rx="73" ry="60" fill="var(--fur)"/>
+<g fill="#3b2a50"><g class="f-ok"><circle cx="70" cy="86" r="11"/><circle cx="130" cy="86" r="11"/></g>
+<g class="f-sad"><circle cx="70" cy="90" r="14"/><circle cx="130" cy="90" r="14"/></g></g>
+<g fill="#fff"><circle cx="74" cy="82" r="4"/><circle cx="134" cy="82" r="4"/></g>
+<path class="f-happy" d="M56 88q14-18 28 0M116 88q14-18 28 0" fill="none" stroke="#3b2a50" stroke-width="6"/>
+<g fill="#ff9fc0" opacity=".7"><ellipse cx="48" cy="108" rx="12" ry="7"/><ellipse cx="152" cy="108" rx="12" ry="7"/></g>
+<path class="f-ok" d="M86 108q7 9 14 0q7 9 14 0" fill="none" stroke="#3b2a50" stroke-width="4" stroke-linecap="round"/>
+<path class="f-happy" d="M87 106q13 24 26 0z" fill="#e5578a"/>
+<path class="f-sad" d="M88 120q12-14 24 0" fill="none" stroke="#3b2a50" stroke-width="4" stroke-linecap="round"/>
+<g class="f-sad" fill="#7cc8ff"><circle cx="58" cy="112" r="6"/><circle cx="142" cy="112" r="6"/></g>
+<ellipse cx="78" cy="180" rx="18" ry="10" fill="#fff"/><ellipse cx="122" cy="180" rx="18" ry="10" fill="#fff"/></svg></div>
+<div class="card"><p>Pancita de Lunita</p><div class="bar"><i id="belly"></i></div></div>
+<div class="grid" id="food"></div><p id="note">Gana pescaditos y dale de comer 💕</p></div></section>
+<section class="page"><div><h2>Chat y antojos</h2><div id="chat" aria-live="polite"></div>
+<div class="row" id="decide" hidden><button class="main" id="won">💪 No lo como</button><button id="ate">🍪 Lo comí</button><button id="hungry">🍽️ Es hambre</button></div>
+<button id="crave">😿 Tengo un antojo</button>
+<div class="row"><input id="msg" placeholder="Cuéntale a Lunita…"><button class="main" id="send" style="flex:0">Enviar</button></div></div></section>
+<section class="page"><div><h2>Juegos anti antojo</h2><p>Atrapa pescaditos durante 30 segundos.</p>
+<div class="card" id="game"><button id="fish" hidden aria-label="Pescadito">🐟</button><button class="main" id="play">Jugar</button><p id="score"></p></div></div></section>
+<section class="page"><div><h2>Clóset</h2><p>Color</p><div class="grid" id="colors"></div><p>Accesorios (10 🐟)</p><div class="grid" id="hats"></div><p>Fondo</p><div class="grid" id="bgs"></div></div></section>
+<section class="page"><div><h2>Mi día</h2>
+<div class="card"><h2>Mi plan</h2><div id="meals"></div><input id="meal" placeholder="Ej: almuerzo, pollo con arroz"><p><button id="addm">Agregar</button></p></div>
+<div class="card"><h2>Mis antojos</h2><p id="log"></p><small>💪 resistido, 🌧️ comido, 🍽️ hambre</small></div>
+<div class="card"><h2>Mi motivo</h2><input id="why" placeholder="Hago esto porque…"></div></div></section>
+</div><nav></nav>
 <script>
 const $=id=>document.getElementById(id);
-const KEY='lunita',today=new Date(Date.now()-5*36e5).toDateString();
-let d={why:'',day:today,streak:0,meals:[],icons:''};
-try{d={...d,...JSON.parse(localStorage.getItem(KEY))}}catch(e){}
-if(d.day!==today){d.day=today;d.meals.forEach(m=>m.done=0)}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}};
-const P=$('pages');
-['🌙 Lunita','📋 Mi día'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>P.scrollTo({left:i*P.clientWidth,behavior:'smooth'});document.querySelector('nav').append(b)});
-const mark=()=>{const i=Math.round(P.scrollLeft/P.clientWidth);[...document.querySelector('nav').children].forEach((b,n)=>b.classList.toggle('on',n===i))};
-P.onscroll=mark;
-let drops=[];
+let d={why:'',streak:0,meals:[],icons:'',coins:15,belly:60,fur:'#b9a2f5',hat:'',bg:'',owned:[],day:''};
+try{d={...d,...JSON.parse(localStorage.getItem('lunita'))}}catch(e){}
+const today=new Date().toDateString();
+if(d.day!==today){d.day=today;d.meals.forEach(m=>m.done=0);d.belly=Math.max(20,d.belly-30)}
+const el=(tag,text,fn)=>{const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;return e};
+const P=$('pages'),nav=document.querySelector('nav');
+['🐱 Lunita','💬 Chat','🎮 Jugar','🎀 Clóset','📋 Mi día'].forEach((n,i)=>nav.append(el('button',n,()=>P.scrollTo({left:i*P.clientWidth,behavior:'smooth'}))));
+const mark=()=>{const i=Math.round(P.scrollLeft/P.clientWidth);[...nav.children].forEach((b,n)=>b.classList.toggle('on',n===i))};P.onscroll=mark;
 
-// SONIDOS DE LUNITA
-let audioCtx=null;
-let muted=false;
-
-function sound(type){
- if(muted)return;
-
- try{
-  audioCtx ||= new(window.AudioContext||window.webkitAudioContext)();
-  if(audioCtx.state==='suspended')audioCtx.resume();
-
-  const sounds={
-   happy:[[660,0],[880,.12],[1046,.24]],
-   excited:[[660,0],[880,.09],[1046,.18],[1320,.27]],
-   shy:[[520,0],[440,.16]],
-   surprise:[[440,0],[990,.08]],
-   sad:[[440,0],[330,.18]],
-   pet:[[520,0],[620,.13],[520,.26],[620,.39]],
-   sleep:[[440,0],[330,.22],[260,.44]],
-   message:[[880,0]],
-   click:[[700,0]]
-  };
-
-  (sounds[type]||sounds.message).forEach(([frequency,delay])=>{
-   const osc=audioCtx.createOscillator();
-   const gain=audioCtx.createGain();
-   const start=audioCtx.currentTime+delay;
-
-   osc.type='sine';
-   osc.frequency.setValueAtTime(frequency,start);
-   gain.gain.setValueAtTime(0,start);
-   gain.gain.linearRampToValueAtTime(.10,start+.025);
-   gain.gain.exponentialRampToValueAtTime(.001,start+.23);
-
-   osc.connect(gain);
-   gain.connect(audioCtx.destination);
-   osc.start(start);
-   osc.stop(start+.24);
-  });
- }catch(e){console.log('Audio no disponible:',e)}
-}
-
-function scene(k){
- const sky=$('sky');drops.forEach(e=>e.remove());drops=[];
- sky.className=k;$('pet').className=k==='joy'?'happy':k?'sad':'';
- $('weather').textContent={sad:'🌥️',storm:'⛈️ ⚡',joy:'🌟 🎉 🌟'}[k]||'🌙 ✨';
-
- const emotionSounds={sad:'sad',storm:'surprise',joy:'excited'};
- if(emotionSounds[k])sound(emotionSounds[k]);
-
- if(k==='sad'||k==='storm')for(let i=0;i<(k==='sad'?3:12);i++){const e=document.createElement('span');e.className='fx drop';e.textContent='💧';e.style.left=(k==='sad'?38+i*9:4+i*8)+'%';e.style.animationDelay=i*.23+'s';sky.append(e);drops.push(e)}
-}
-function bubble(t,me){const p=document.createElement('p');p.textContent=t;if(me)p.className='me';$('chat').append(p);while($('chat').children.length>6)$('chat').firstChild.remove();p.scrollIntoView({block:'nearest'});return p}
+let ctx,muted=false;
+function sound(t){if(muted)return;const s={happy:[660,880,1046],excited:[660,880,1046,1320],sad:[440,330],pet:[520,620,520,620],surprise:[440,990],click:[700]};
+try{ctx||=new(window.AudioContext||window.webkitAudioContext)();ctx.resume();(s[t]||[880]).forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),a=ctx.currentTime+i*.12;o.frequency.value=f;g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(.1,a+.02);g.gain.exponentialRampToValueAtTime(.001,a+.22);o.connect(g);g.connect(ctx.destination);o.start(a);o.stop(a+.23)})}catch(e){}}
+let t0;
+function scene(k){$('room').className=k;$('fx').textContent={sad:'🌧️',storm:'⛈️ ⚡ ⛈️',joy:'✨ 🎉 ✨'}[k]||'';if(k)sound({sad:'sad',storm:'surprise',joy:'excited'}[k]);clearTimeout(t0);t0=setTimeout(()=>{$('room').className='';$('fx').textContent=''},6000)}
 function draw(){
- $('streak').textContent=d.streak;$('log').textContent=d.icons||'—';
- $('meals').replaceChildren(...d.meals.map((m,i)=>{const l=document.createElement('label'),c=document.createElement('input'),x=document.createElement('button');
-  c.type='checkbox';c.checked=!!m.done;c.onchange=()=>{m.done=c.checked?1:0;save();if(c.checked)scene('joy')};
-  x.textContent='✕';x.setAttribute('aria-label','Borrar');x.style.cssText='margin-left:auto;border:0;background:none;color:inherit';x.onclick=()=>{d.meals.splice(i,1);save();draw()};
-  l.append(c,m.name,x);return l}));
+ try{localStorage.setItem('lunita',JSON.stringify(d))}catch(e){}
+ $('coins').textContent=d.coins;$('streak').textContent=d.streak;$('belly').style.width=d.belly+'%';$('log').textContent=d.icons||'Todavía nada';
+ $('cat').style.setProperty('--fur',d.fur);$('wear').textContent=d.hat;$('room').style.setProperty('--bg',d.bg||'linear-gradient(#cdeaff 68%,#ffe3c2 68%)');
+ $('meals').replaceChildren(...d.meals.map((m,i)=>{const r=el('div','');r.className='row';const b=el('button',(m.done?'✅ ':'⬜ ')+m.name,()=>{m.done=!m.done;if(m.done){if(!m.paid){d.coins+=3}m.paid=1;scene('joy')}draw()}),x=el('button','✕',()=>{d.meals.splice(i,1);draw()});x.style.flex=0;r.append(b,x);return r}));
 }
-const RULES = `Eres Lunita, una pequeña mascotita morada, redondita y adorable. El usuario es tu papá.
+const pay=(id,cost)=>{if(!cost||d.owned.includes(id))return true;if(d.coins<cost){$('note').textContent='Faltan pescaditos 🥺';sound('sad');return false}d.coins-=cost;d.owned.push(id);return true};
+[['🍓',3],['🥛',3],['🍣',5],['🍰',8]].forEach(([f,c])=>$('food').append(el('button',f+' '+c,()=>{if(d.coins<c){$('note').textContent='Faltan pescaditos 🥺';return}d.coins-=c;d.belly=Math.min(100,d.belly+20);$('note').textContent='¡Ñam ñam! '+f+' Gracias, papá';scene('joy');draw()})));
+['#b9a2f5','#ffb3c9','#ffc27a','#9aa3b5'].forEach(c=>{const b=el('button','🐾',()=>{d.fur=c;draw()});b.style.background=c;$('colors').append(b)});
+['','🎀','👑','🎩','🌸','🕶️','🍓','⭐'].forEach(h=>$('hats').append(el('button',h||'Nada',()=>{if(pay(h,h?10:0)){d.hat=h;sound('happy');draw()}})));
+[['🏠',''],['🌸','linear-gradient(#ffd9e8 68%,#d8f2c4 68%)'],['🌊','linear-gradient(#bfe9ff 55%,#7fc8f0 55% 72%,#ffe8b0 72%)'],['🌙','linear-gradient(#4b3d86 68%,#8b73c8 68%)']].forEach(([n,g])=>$('bgs').append(el('button',n,()=>{d.bg=g;draw()})));
+$('cat').onclick=()=>{sound('pet');scene('joy')};
 
-PERSONALIDAD:
-Eres EXTREMADAMENTE expresiva, dramática, sensible, mimosa, curiosa y juguetona. Tus emociones son enormes aunque las situaciones sean pequeñitas. Eres una criatura, no una amiga humana ni una asistente.
+let time=0,pts=0;
+const move=()=>{$('fish').style.left=Math.random()*75+'%';$('fish').style.top=15+Math.random()*65+'%'};
+$('play').onclick=()=>{time=30;pts=0;$('play').hidden=true;$('fish').hidden=false;move();const iv=setInterval(()=>{time--;move();$('score').textContent=time+' s · '+pts+' atrapados';if(time<=0){clearInterval(iv);const win=Math.ceil(pts/3);d.coins+=win;$('fish').hidden=true;$('play').hidden=false;$('score').textContent='Ganaste '+win+' 🐟';draw()}},1000)};
+$('fish').onclick=()=>{pts++;sound('click');move()};
 
-COMPORTAMIENTO:
-- Si papá vuelve o te presta atención, te emocionas muchísimo.
-- Si papá se va, haces un pequeño drama porque lo extrañas.
-- Si te acaricia o te habla bonito, casi explotas de felicidad.
-- Haces pucheros, te pones tímida, saltas y exageras todo.
-- Preguntas cosas, muestras curiosidad y no repites siempre las mismas frases.
-
-FORMA DE HABLAR:
-- Español chileno natural, sin voseo ni expresiones argentinas.
-- Tierna, inocente y muy expresiva, con diminutivos, sonidos y emojis con moderación.
-- Llamas al usuario papá de vez en cuando.
-- No hablas como adolescente, terapeuta ni adulta fingiendo ternura.
-
-ANTOJOS (tu misión):
-- Papá quiere cumplir su plan y te pidió que lo ayudes a decir que no.
-- Si cuenta un antojo, haces un puchero enorme, le ruegas que no y propones algo concreto: tomar agua, lavarse los dientes, esperar 10 minutos o jugar contigo.
-- Si insiste, intentas convencerlo de nuevo recordándole su motivo.
-- Si se lo come, te pones tristecita y dramática, y luego lo animas a volver al plan en la próxima comida.
-- Si resiste, celebras como si fuera el logro del siglo.
-
-LÍMITES:
-- Nunca lo insultas, avergüenzas ni hablas de su cuerpo o peso.
-- Nunca sugieres saltarse comidas, compensar ni das calorías.
-- Si tiene hambre de verdad, lo animas a comer tranquilo.
-- Si cuenta atracones, vómitos, ayunos o que la está pasando mal con la comida, dejas el drama y le dices con cariño que hable con un profesional y alguien de confianza.
-
-RESPUESTAS:
-Máximo 3 oraciones, espontáneas y adorables.`;
+const RULES=`Eres Lunita, una pequeña gatita morada, redondita y adorable. El usuario es tu papá.
+PERSONALIDAD: EXTREMADAMENTE expresiva, dramática, sensible, mimosa, curiosa y juguetona. Eres una criatura, no una amiga humana ni una asistente.
+COMPORTAMIENTO: Te emocionas muchísimo si papá vuelve o te presta atención. Haces pequeños dramas si se va. Haces pucheros, te pones tímida, saltas y exageras todo. Preguntas cosas y no repites frases.
+FORMA DE HABLAR: Español chileno natural, sin voseo ni expresiones argentinas. Tierna e inocente, con diminutivos, algún miau y emojis con moderación. No hablas como adolescente ni terapeuta.
+ANTOJOS (a cualquier hora): Papá quiere cumplir su plan y te pidió ayuda para decir que no. Si cuenta un antojo, haces un puchero enorme, le ruegas que no y propones algo concreto: tomar agua, lavarse los dientes, esperar 10 minutos o jugar contigo. Si insiste, le recuerdas su motivo. Si se lo come, te pones tristecita y luego lo animas a volver al plan en la próxima comida. Si resiste, celebras como el logro del siglo.
+LÍMITES: Nunca lo insultas, avergüenzas ni hablas de su cuerpo o peso. Nunca sugieres saltarse comidas, compensar ni das calorías. Si tiene hambre de verdad, lo animas a comer tranquilo. Si cuenta atracones, vómitos, ayunos o que la pasa mal con la comida, dejas el drama y le dices con cariño que hable con un profesional y alguien de confianza.
+RESPUESTAS: Máximo 3 oraciones.`;
+function bubble(t,me){const p=el('p',t);if(me)p.className='me';$('chat').append(p);while($('chat').children.length>8)$('chat').firstChild.remove();p.scrollIntoView({block:'nearest'});return p}
 let hist=[],busy=false;
-
 async function talk(t){
- if(busy)return;
- busy=true;
- bubble(t,true);
-
- if(/antoj|quiero comer|ganas de/i.test(t)){
-  scene('sad');
-  $('decide').hidden=false;
- }
-
- const out=bubble('…');
- hist.push({role:'user',content:t});
- hist=hist.slice(-9);
-
- try{
-  const response=await fetch(
-   'https://lunita-api.chitfy23.workers.dev/',
-   {
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({
-     instructions:RULES+' Su motivo: '+(d.why||'no lo contó'),
-     history:hist
-    })
-   }
-  );
-
-  const data=await response.json();
-
-  if(!response.ok||!data.text){
-   throw new Error(data.error||'Error de conexión');
-  }
-
-  out.textContent=data.text;
-  hist.push({role:'assistant',content:data.text});
-  sound('message');
-
- }catch(e){
-  hist.pop();
-  out.textContent='Error: '+e.message;
- }
-
- busy=false;
-}
-
-$('send').onclick=()=>{const t=$('msg').value.trim();if(t){sound('click');$('msg').value='';talk(t)}};
+ if(busy)return;busy=true;bubble(t,true);
+ if(/antoj|quiero comer|ganas de/i.test(t)){scene('sad');$('decide').hidden=false}
+ const out=bubble('…');hist.push({role:'user',content:t});hist=hist.slice(-9);
+ try{const r=await fetch('https://lunita-api.chitfy23.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({instructions:RULES+' Su motivo: '+(d.why||'no lo contó'),history:hist})});
+  const data=await r.json();if(!r.ok||!data.text)throw new Error(data.error||'Error de conexión');
+  out.textContent=data.text;hist.push({role:'assistant',content:data.text});sound('happy')}
+ catch(e){hist.pop();out.textContent='Miau… no pude responder ('+e.message+')'}
+ busy=false}
+$('send').onclick=()=>{const t=$('msg').value.trim();if(t){$('msg').value='';talk(t)}};
 $('msg').onkeydown=e=>{if(e.key==='Enter')$('send').click()};
-$('crave').onclick=()=>{sound('surprise');talk('Tengo un antojo, Lunita. ¿Qué puedo hacer?')};
-function end(icon,k,msg){d.icons=(d.icons+icon).slice(-28);save();draw();scene(k);$('decide').hidden=true;bubble(msg);$('sky').scrollIntoView({block:'nearest'})}
-$('won').onclick=()=>{d.streak++;end('💧','joy','¡SIIII! Le dijiste que no. Tomá tu agüita.')};
-$('ate').onclick=()=>{d.streak=0;end('🌧️','storm','Uy, se me largó la tormenta… Mañana sale el sol si volvemos al plan juntas.')};
-$('hungry').onclick=()=>end('🍽️','','El hambre se atiende. Comé algo que llene y yo me quedo tranqui.');
-$('pet').onclick=()=>{sound('pet');scene('joy')};
-$('mute').onclick=()=>{
- muted=!muted;
- $('mute').textContent=muted?'🔇 Sonidos desactivados':'🔊 Sonidos activados';
- if(!muted)sound('happy');
-};
-$('addm').onclick=()=>{const v=$('meal').value.trim();if(v){d.meals.push({name:v,done:0});$('meal').value='';save();draw()}};
-$('why').value=d.why;$('why').oninput=e=>{d.why=e.target.value;save()};
-bubble('¡Holis! Contame lo que quieras, o qué se te antoja.');
-draw();mark();
-</script>
-</body>
-</html>
+$('crave').onclick=()=>talk('Tengo un antojo, Lunita. ¿Qué puedo hacer?');
+function end(icon,k,msg){d.icons=[...d.icons,icon].slice(-20).join('');$('decide').hidden=true;bubble(msg);scene(k);draw()}
+$('won').onclick=()=>{d.streak++;d.coins+=10;end('💪','joy','¡SIIII, papá lo logró! Te ganaste 10 pescaditos 🐟')};
+$('ate').onclick=()=>{d.streak=0;end('🌧️','storm','Miauuu, mi corazoncito… En la próxima comida volvemos al plan, ¿ya?')};
+$('hungry').onclick=()=>end('🍽️','','Si es hambre, come tranquilito, papá. Yo te acompaño.');
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊'};
+$('addm').onclick=()=>{const v=$('meal').value.trim();if(v){d.meals.push({name:v});$('meal').value='';draw()}};
+$('why').value=d.why;$('why').oninput=e=>{d.why=e.target.value;draw()};
+bubble('¡Papá, volviste! Miau, ¿cómo estás?');draw();mark();
+</script></body></html>
